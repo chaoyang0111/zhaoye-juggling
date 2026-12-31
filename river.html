@@ -182,7 +182,7 @@ function draw(p,t,after=0,holding=false,film=false){
 }
 let progress=0,pressed=false,opened=0,autoplay=false,down=0,last=0
 function reset(){pressed=false;autoplay=false;progress=0;opened=0;back.hidden=true;go.hidden=false}
-function start(){if(opened)return;down=performance.now();pressed=true}
+function start(){if(opened)return;down=performance.now();if(!autoplay)last=down;pressed=true}
 function stop(){if(!pressed)return;pressed=false;if(progress>=end)reveal();else if(performance.now()-down<280)autoplay=true}
 function reveal(){opened=performance.now();autoplay=false;go.hidden=true;back.hidden=false}
 go.onpointerdown=ev=>{ev.preventDefault();go.setPointerCapture(ev.pointerId);start()}
@@ -191,8 +191,10 @@ go.oncontextmenu=e=>e.preventDefault()
 go.onkeydown=e=>{if(['Space','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)start()}}
 go.onkeyup=stop;back.onclick=reset
 window.onblur=()=>{pressed=false}
-function tick(ms){let d=Math.min(.06,(ms-last)/1000);last=ms
+document.addEventListener('visibilitychange',()=>{last=performance.now()})
+function tick(ms){if(document.hidden){requestAnimationFrame(tick);return}
+ const d=Math.max(0,(ms-last)/1000);last=Math.max(ms,last)
  if((pressed||autoplay)&&!opened){progress=Math.min(end,progress+d);if(progress>=end&&autoplay&&!pressed)reveal()}
- draw(progress,ms/1000,opened?(ms-opened)/1000:0,pressed);requestAnimationFrame(tick)}
+ draw(progress,ms/1000,opened?Math.max(0,(ms-opened)/1000):0,pressed);requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
 </script></html>
