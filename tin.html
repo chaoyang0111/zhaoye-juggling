@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>半截生锈的罐头 · 照野的无手杂耍铺</title><link rel="stylesheet" href="shop.css">
+<style>
+.play{max-width:615px}.play h1{font-size:clamp(24px,5vw,34px)}
+#pond{overflow:hidden;background:#214f58}
+.frame{background:var(--paper);color:var(--ink);border:6px solid var(--paper)}
+#story{font-size:clamp(16px,2.4vw,18px);line-height:1.8;min-height:7em;padding:0 5% 15px;text-align:left;letter-spacing:.025em}
+h2{font-size:22px;letter-spacing:.06em;margin:13px 0 6px;color:#93372d}
+#badges{font-size:13px;margin-top:20px;color:#b4d7c8}
+.actions{margin-top:20px}.actions button{font-size:15px;padding:10px 17px}
+#bob{animation:bob 3s ease-in-out infinite;transform-origin:center}
+@keyframes bob{50%{transform:translateY(6px) rotate(2deg)}}@media(prefers-reduced-motion:reduce){#bob{animation:none}}
+</style></head>
+<body><div class="awning"></div><main class="play"><nav class="top"><a href="./index.html">← 回到铺子</a><span>第三场　✦　互动短篇</span></nav>
+<h1>半截生锈的罐头</h1>
+<section class="frame" aria-live="polite">
+<svg id="pond" viewBox="0 0 540 245" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"></svg>
+<h2 id="chapter"></h2><div id="story"></div>
+</section><div id="actions" class="actions"></div><div id="badges"></div></main>
+<script src="art.js"></script><script>
+const $=s=>document.getElementById(s);
+const bob=a=>'<g id="bob">'+a+'</g>';
+const fish=pat('M-58 0Q-23 -49 31 -8L60 -29L54 2L63 32L31 13Q-29 53 -58 0Z','#96d4be',ink,3)+dot(-32,-4,6,ink)+
+pat('M-14 -21Q5 4 -14 24 M7 -7L26 0L7 9','none','#286963',3);
+const coin=dot(0,0,20,gold,ink,3)+dot(0,0,14,'none','#ce7030',2)+put(star,0,0,.7);
+const rent=many(5,i=>put(coin,167+i*51,190-i%2*12,.94));
+const light=dot(0,-5,91,'#ffdb5940')+dot(0,-5,65,'#ffdb5940')+can+put(star,-40,3,.6)+put(star,31,32,.8)+put(star,4,1,1.8)+pat('M-15 -49Q-31 -68 -3 -110Q-6 -85 14 -80Q29 -58 13 -47',gold);
+const rod=pat('M155 176 Q219 -16 355 38L356 138','none',ink,4)+dot(355,138,7,red);
+const crab=pat('M-36 2Q-67 -3 -65 -22 M36 2Q67 -3 65 -22M-26 8L-45 23L-50 34M26 8L45 23L50 34 M-30 17L-39 35 M30 17L39 35','none','#ff9166',6)+
+pat('M-64 -15Q-97 -23 -76 -51L-65 -34L-53 -49Q-38 -25 -64 -15M64 -15Q97 -23 76 -51L65 -34L53 -49Q38 -25 64 -15',red,ink,3)+dot(0,0,36,red,ink,3)+dot(-18,-25,13,ivory)+dot(18,-25,13,ivory)+dot(-19,-24,7,ink)+dot(19,-24,7,ink)+pat('M-10 2Q0 12 10 2','none',ink,3);
+const fire=many(9,i=>put(star,270+100*Math.sin(i*.7),115+90*Math.cos(i*.7),i%2?1.25:.8));
+const bg=dot(442,77,43,gold)+put(sparks,0,0,1.12)+put(sparks,260,2,1.04)+pat('M0 99 Q56 11 167 121 Q298 28 448 125 Q476 85 543 74V245H0Z','#113e42')+put(wave,0,-28,1.03)+put(wave,246,-28,1.03)+put(wave,490,-28,1.03)+pat('M0 184Q118 162 211 240L235 261H0Z','#102f33');
+const scenes={
+ start:['今晚就得交租','傍晚，杂耍铺的狼掌柜拿着鱼竿来找你。她向你保证，只钓够五枚金币就收竿。<br>她还带了明早的饭。',put(wolf,110,117,1.15)+rod,[['替她看着浮漂','tin'],['提醒她只钓五枚','promise']]],
+ promise:['财务部的坚持','「当然。」掌柜当着你的面，在一张纸上写下“五枚”，折好，塞进帽子里。<br>纸的背面似乎写着“再来一竿”。',put(wolf,270,126,1.4,12),[['起竿！','tin']]],
+ tin:['第一竿','浮漂突然沉了。你俩一齐往后倒，钓上来半截生锈的罐头。里面传来细细的敲击声。<br>笃，笃笃。停一拍。笃。',put(wolf,102,134,.98,13)+bob(put(can,338,138,1.2,-16)),[['跟着敲两下','music'],['往里面瞧瞧','inside']]],
+ music:['第二位演奏家','你敲了两下。它敲回三下。掌柜听了一会儿，把三颗球按着这个拍子抛了起来。岸边渐渐围了一圈人。<br>有人把帽子摘下来，放到你脚边。',bob(put(can,270,135,.99)+put(pieces[0],143,88,1.2)+put(pieces[1],274,37,1,-15)+put(pieces[2],388,80,1.3,20)),[['鞠躬谢幕','band'],['请鼓手出来谢幕','crab']]],
+ inside:['里面有位租客','一只寄居蟹举着两只钳子，守着一张小小的床。床边立了块牌子。<br>「靠水，朝南，有天窗。暂不合租。」',put(can,168,117,.98,-21)+bob(put(crab,348,151,.92,6)),[['把房子放回水里','home'],['问它付不付房租','crab']]],
+ crab:['转租协议','「我也差五枚。」寄居蟹说。<br>它把存钱罐扣过来，掉出一粒沙。你俩把口袋翻过来，又掉出两粒。',put(wolf,119,134,1)+put(crab,405,154,.93)+many(3,i=>dot(245+i*18,187+i%2*7,4,gold)),[['三粒刚好够抛','sand'],['把罐头借来做盏灯','lamp']]],
+ band:['结局一 · 五枚整','帽子里刚好五枚金币。你按住掌柜伸向鱼竿的爪子。<br>第二天，杂耍铺的海报上多了一句小字。「本店鼓手常年潜水，演出请提前摇匀。」',fire+put(can,270,106,.76,7)+rent],
+ home:['结局二 · 顺流而下','第二天，门口有条鱼等着买票。<br>「河里有个敲鼓的说，你们把它的家还回去了。我正好有五枚金币。请问鱼坐哪排才不会湿到别人？」',bob(put(fish,275,102,1.46,-8))+rent],
+ sand:['结局三 · 世界最小的杂耍','第一排说看不清。第二排说根本没看见。第三排坚持自己看到了，而且有一粒没接住。<br>为了证明这一点，他包下了明天的第一排。',put(crab,270,167,1.12)+many(3,i=>dot(206+i*64,i===1?34:78,6,gold))+put(star,289,30,.85)],
+ lamp:['结局四 · 夜场','你在锈洞里嵌了几片透明的贝壳，点亮罐头。墙上落满星星。<br>今晚的房租还没着落。掌柜和寄居蟹各往旁边挪了挪，留出一个看星星最好的位置给你。',fire+put(light,270,129,.88)+put(wolf,87,166,.91,9)+put(crab,435,166,.72,-14)]
+};
+let endings=new Set();
+function page(key){
+ const [title,description,drawing,choices]=scenes[key];
+ $('pond').innerHTML=bg+drawing;$('chapter').textContent=title;$('story').innerHTML=description;
+ if(!choices)endings.add(key);
+ $('badges').textContent='本场已收集结局　'+endings.size+' / 4　'+['band','home','sand','lamp'].map(k=>endings.has(k)?'◆':'◇').join(' ');
+ const buttons=(choices||[['再钓一回','start'],['从罐头开始','tin']]).map(([label,to])=>{
+  const b=document.createElement('button');b.textContent=label;b.onclick=()=>{page(to);$('actions').firstChild.focus({preventScroll:true})};return b});
+ $('actions').replaceChildren(...buttons)
+}
+page('start')
+</script></body></html>

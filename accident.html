@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>几何事故 · 照野的无手杂耍铺</title><link rel="stylesheet" href="shop.css">
+<style>
+#stage{overflow:hidden;touch-action:manipulation;cursor:pointer}#stage text{font-family:system-ui,sans-serif;font-weight:bold}
+#note{min-height:3.6em;margin:20px 12px 10px}.billing{margin-top:25px;font-size:13px;color:#a1c5b5}
+</style></head><body><div class="awning"></div><main class="play">
+<nav class="top"><a href="./index.html">← 回到铺子</a><span>第一场　✦　特别试演</span></nav><h1>几何事故</h1>
+<div class="frame"><svg id="stage" viewBox="0 0 640 460" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="三球交替飞过狼掌柜头顶。按下故意失手，观看事故现场。"></svg></div>
+<div id="note" aria-live="polite"></div>
+<div class="actions"><button id="oops">故意失手</button><button id="fix">重新开张</button></div>
+<p class="billing">灵感来自一位路过的客人。<br>她想知道，圆、方、三角一起落下来会怎样。</p></main>
+<script src="art.js"></script>
+<script>
+const $=id=>document.getElementById(id),stage=$('stage');
+const group=(id,body)=>'<g id="'+id+'">'+body+'</g>';
+const beam=pat('M-142 -34H142V34H-142Z',red,ink,5)+pat('M-135 -26H135V26H-135Z','none',gold,2)+
+put(star,-118,0)+put(star,118,0)+'<text id="word" y="12" text-anchor="middle" font-size="32" letter-spacing="4" fill="'+ivory+'">无手杂耍铺</text>';
+const drape=pat('M0 0H145Q136 138 43 254Q88 307 103 470H0Z','#993533',ink,4)+pat('M52 0Q78 139 43 254Q115 145 121 0 M43 254Q25 362 36 460H79Q85 349 43 254',red)+pat('M4 257L69 246 M4 265L69 254','none',gold,6);
+const legs=pat('M-25 61L-31 94H-43 M25 61L31 94H44','none',ink,13);
+const desk=pat('M0 0H640V30H0Z','#9d4234',ink,3)+many(16,i=>pat('M'+(i*40)+' 0l20 23 20 -23Z',i%2?gold:ivory));
+stage.innerHTML='<rect width="640" height="460" fill="#133941"/>'+put(sun,320,219,2.5)+put(star,320,219,1.4)+put(sparks,53,75,1.8)+put(sparks,237,-20,1.6)+
+ pat('M0 405H640V460H0Z','#95513a')+many(13,i=>pat('M'+(i*55)+' 405l'+(i-6)*12+' 55','none','#623a2d',2))+
+ group('balloon',balloon)+group('pow',bang)+group('confetti',many(40,i=>'<rect width="8" height="17" fill="'+[red,sea,gold,ivory][i%4]+'"/>'))+
+ group('strings',pat('M211 0V65 M429 0V65','none',gold,3))+
+ group('board',beam)+group('shade','<ellipse rx="81" ry="9" fill="#08252b88"/>')+
+ group('boss',legs+pat('M-36 81Q-38 27 0 30Q39 31 36 81Z','#44756c',ink,3)+dot(0,70,4,gold)+wolf+group('shock',dot(-16,-1,10,ivory,ink)+dot(16,-1,10,ivory,ink)+dot(-13,-3,4,ink)+dot(19,-3,4,ink)+dot(0,29,6,ink)))+
+ many(3,i=>group('prop'+i,put(pieces[i],0,0,1.22)))+
+ drape+grp('translate(640 0) scale(-1 1)',drape)+put(desk,0,434);
+const move=(id,x,y,s=1,r=0)=>$(id).setAttribute('transform','translate('+x+' '+y+') rotate('+r+') scale('+s+')');
+const {sin,cos,PI}=Math, clip=t=>Math.min(1,Math.max(0,t)), lerp=(a,b,u)=>a+(b-a)*u;
+let running=false,start=0,paused=0,phase=0,repair=0,caption='',count=0;
+function tell(s){if(caption!==s)$('note').textContent=caption=s}
+function juggle(i,t){
+ const age=((t-i)%3+3)%3,from=(Math.floor((t-i)/3)+i)%2===0?-1:1;
+ const u=clip(age/2.45),v=clip((age-2.45)/.55);
+ return [320+from*(53-203*u+97*v),249-4*121*u*(1-u)+10*sin(v*PI),from*(u-.5)*120];
+}
+function mishap(){
+ if(running)return;
+ paused=phase;start=performance.now();running=true;count++;$('oops').disabled=true;$('fix').disabled=false
+}
+function reset(){running=false;$('oops').textContent='故意失手';repair=performance.now();$('fix').disabled=true;$('oops').disabled=false;$('word').textContent='无手杂耍铺'}
+$('oops').onclick=mishap;stage.onclick=mishap;$('fix').onclick=reset;
+function frame(now){
+ const t=running?(now-start)/1000:-1;
+ if(!running)phase=(now-repair)/425+.46;
+ const hit=1.6, pop=.85, B=clip((t-hit)/.91),flee=clip((t-2.8)/1.37),jump=sin(PI*clip((t-pop)/.42));
+ move('balloon',502,188,t<pop?1.45:0,sin(now/640)*6);
+ const burst=clip((t-pop)/.51);
+ move('pow',502,188,burst>0?1.1*(1-burst):0,burst*25);
+ if(t<pop||t>3.2)$('confetti').style.display='none';
+ else $('confetti').style.display='';
+ if(t>=pop&&t<=3.2)for(let i=0;i<40;i++){
+  const a=i*2.4,v=105+(i*13)%127,d=(t-pop);
+  const x=502+cos(a)*v*d, y=188+sin(a)*v*d+151*d*d;
+  const chip=$('confetti').children[i];
+  chip.setAttribute('transform','translate('+x+' '+y+') rotate('+(i*39+d*320)+') scale('+(d<0?0:1-clip(d-1.25))+')')
+ }
+ $('strings').style.display=B?'none':'';
+ const wob=Math.max(0,t-2.51), bounce=32*Math.abs(sin(wob*12))*Math.exp(-wob*5);
+ move('board',320-106*B,65+308*B*B-bounce,1,-8*B+sin(B*PI)*54+cos(now/560)*1.5*(1-B)+bounce*.4);
+ if(t>2.52&&$('word').textContent!=='暂停营业')$('word').textContent='暂停营业';
+ const bossX=320+422*flee, bossY=310-32*jump-15*Math.abs(sin(flee*PI*6))+Math.min(42,42*clip((t-1.78)/.23))*(1-clip((t-2.53)/.27));
+ move('shade',bossX,405);move('boss',bossX,bossY,1,t<0?sin(phase*PI)*4:jump*9+flee*24);
+ $('shock').style.display=t>=.8?'':'none';
+ for(let i=0;i<3;i++){
+  let [x,y,a]=juggle(i,running?paused:phase);
+  if(t>=0){
+   const knot=[[113,388,1.33],[407,86,hit],[484,190,pop]][i];
+   const u=clip(t/knot[2]);x=lerp(x,knot[0],u);y=lerp(y,knot[1],u)-4*[95,51,73][i]*u*(1-u);
+   a=lerp(a,[290,397,430][i],u);
+   const d=Math.max(0,t-knot[2]),z=clip(d/.83);
+   if(i===0)y-=Math.abs(sin(d*7))*62*Math.exp(-2.5*d);
+   else {x+=(i===1?-8:8)*z;y=lerp(y,388,z*z)-Math.abs(sin(z*PI))*24;a+=z*320}
+
+   if(i===2)y+=7*z;
+  }
+  move('prop'+i,x,y,1,a)
+ }
+ if(t<0)tell(count?'修好了。您看着我的眼睛，答应我别再按了。':'今晚表演三球瀑布式。掌柜亲自担保，绝不会发生几何事故。');
+ else if(t<pop)tell('等一下，那个角好像有点尖……');
+ else if(t<hit)tell('砰！气球先下班了。');
+ else if(t<2.8)tell('招牌！那是我刚挂好的招牌！');
+ else if(t<4.2)tell('掌柜说她去追那颗球。可是球明明都在这儿。');
+ else {tell('第 '+count+' 次事故。三件道具悉数找回，掌柜仍在寻找中。');$('oops').textContent='再来一次';$('oops').disabled=false}
+ requestAnimationFrame(frame)
+}
+$('oops').addEventListener('click',()=>{if(running&&(performance.now()-start)>4200){reset();mishap()}})
+reset();requestAnimationFrame(frame);
+</script></body></html>
